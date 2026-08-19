@@ -1,0 +1,21 @@
+algorithm_description: Sentinel-2 to HLS tile processor
+algorithm_name: hls-sentinel-tile
+algorithm_version: main
+build_command: ''
+disk_space: 16GB
+docker_container_url: mas.maap-project.org/root/maap-workspaces/2i2c/pangeo:v5.1.0
+inputs:
+  config: []
+  file: []
+  positional:
+  - default: ''
+    description: MGRS tile id
+    name: mgrs_tile
+    required: true
+  - default: ''
+    description: Sentinel-2 acquisition date
+    name: date
+    required: true
+queue: maap-dps-worker-16gb
+repository_url: https://github.com/qlearwater/hls-sentinel-tile
+run_command: hls-sentinel-tile/run.sh
