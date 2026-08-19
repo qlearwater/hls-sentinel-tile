@@ -59,7 +59,7 @@ TARGET_DIM = 3660  # Fixed HLS S30 image structure (3660 x 3660 pixels)
 
 # Your MAAP S3 bucket
 S3_BUCKET = "maap-ops-workspace"
-S3_PREFIX = "shared/clearwater/sample_granules"
+S3_PREFIX = "shared/clearwater/sentinel_sample_granules"
 
 # GDAL tuning
 gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
