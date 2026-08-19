@@ -774,7 +774,7 @@ def main():
         sorted_hls = sorted(hls_granules, key=lambda x: os.path.basename(x))
         
         # Filter out paths containing "B10"
-        filtered_hls = [path for path in sorted_hls if "B10" not in path]
+        filtered_hls = [path for path in sorted_hls if "B10" not in path.name]
         
         # #
         # # Run Sentinel-2 -> HLS workflow
