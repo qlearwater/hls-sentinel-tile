@@ -285,7 +285,6 @@ def sentinel_sr_granule(MGRS_TILE, DATE):
         logger.info("Could not find files or permission denied.")
     
     # --- CONFIGURATION ---
-    # os.makedirs(OUTPUT_DIR, exist_ok=True)
     # Define configurations to skip the band string match loop
     # Map filename abbreviations to STAC asset dictionary names
     BAND_CONFIG = {
@@ -323,6 +322,7 @@ def sentinel_sr_granule(MGRS_TILE, DATE):
                 "offset": band_info.get("offset", 0.0)
             }
     
+    tiff_paths = []
     for filepath in glob.glob(os.path.join(local_download_dir, "*.tif")):
         filename = os.path.basename(filepath)
         band_id = next((b for b in BAND_CONFIG if b in filename), None)
@@ -379,8 +379,9 @@ def sentinel_sr_granule(MGRS_TILE, DATE):
         
         # Close pipelines
         dst_ds, src_ds = None, None
-    
-    logger.info("\nSuccess: Dataset matrices calculated using exact HLS c-code definitions.")   
+        tiff_paths.append(output_filepath)
+    logger.info("\nSuccess: Dataset matrices calculated using exact HLS c-code definitions.")
+    return tiff_paths
 
 
 # Python rewrite of HLS S30 resampling algorithm
