@@ -59,7 +59,7 @@ TARGET_DIM = 3660  # Fixed HLS S30 image structure (3660 x 3660 pixels)
 
 # Your MAAP S3 bucket
 S3_BUCKET = "maap-ops-workspace"
-S3_PREFIX = "shared/clearwater/sentinel_sample_granules"
+S3_PREFIX = "shared/clearwater/sentinel_v0_sample_granules"
 
 # GDAL tuning
 gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
@@ -210,7 +210,7 @@ def find_sentinel_scene(base, mgrs, date):
     day = date[6:]
     prefix = f"{base}/{utmzone}/{latband}/{sgrid}/{year}/{month}/"
     dirs = fs.ls(prefix)
-    return [d for d in dirs if date in d and "1_L2A" in d]
+    return [d for d in dirs if date in d and "0_L2A" in d]
 
 def parse_stac_metadata(json_path):
     with open(json_path, 'r', encoding='utf-8') as f:
@@ -360,7 +360,7 @@ def sentinel_sr_granule(MGRS_TILE, DATE):
         calibrated_data[resampled_data == src_nodata] = dst_nodata
     
         # Write target GeoTIFF array 
-        output_filepath = f"{OUTPUT_DIR}/Sentinel2.1.L2A.SR.T{mgrs}.{julian_date}.{filename}"
+        output_filepath = f"{OUTPUT_DIR}/Sentinel2.0.L2A.SR.T{mgrs}.{julian_date}.{filename}"
         driver = gdal.GetDriverByName("GTiff")
         
         # Create target metadata matching HLS grid specifications
@@ -483,9 +483,11 @@ def compare_sr(sentinel_sr_paths, hls_paths, mgrs_tile, date):
         writer = csv.writer(outfile)
         writer.writerow(header)
         for i in range(12):
-            with rio.open(sentinel_sr_paths[i]) as lsrc:
+            sband = next((path for path in sentinel_sr_paths if bands[i] in path.name), None)
+            hband = next((path for path in hls_paths if bands[i] in path.name), None)
+            with rio.open(sband) as lsrc:
                 sentinel = lsrc.read(1, masked=True)
-            with rio.open(hls_paths[i]) as src:
+            with rio.open(hband) as src:
                 hls = src.read(1, masked=True)*0.0001
             diff = hls - sentinel
             ratio = sentinel/hls
@@ -524,8 +526,9 @@ def compare_clear_sr(sentinel_sr_paths, hls_paths, mgrs_tile, date):
     with open(out_stats, 'w', newline='') as outfile:
         writer = csv.writer(outfile)
         writer.writerow(header)
-        with rio.open(hls_paths[13]) as msrc:
-            logger.info(f"Creating clear mask:{hls_paths[10]}")
+        mband = next((path for path in hls_paths if "Fmask" in path.name), None)
+        with rio.open(mband) as msrc:
+            logger.info(f"Creating clear mask:{mband}")
             fmask = msrc.read(1, masked=True)
             fmask = fmask.astype(np.uint8)
             # Create individual boolean masks using bitwise AND (&) and left-shift (<<)
@@ -537,10 +540,12 @@ def compare_clear_sr(sentinel_sr_paths, hls_paths, mgrs_tile, date):
             is_water = (fmask & (1 << 5)) > 0        # Bit 5: Water
             cmask = is_cloud | is_shadow | is_adjacent | is_water | is_snow
             for i in range(12):
-                with rio.open(sentinel_sr_paths[i]) as lsrc:
+                sband = next((path for path in sentinel_sr_paths if bands[i] in path.name), None)
+                hband = next((path for path in hls_paths if bands[i] in path.name), None)
+                with rio.open(sband) as lsrc:
                     sentinel = lsrc.read(1, masked=True)
                     sentinel.mask = sentinel.mask | cmask
-                    with rio.open(hls_paths[i]) as src:
+                    with rio.open(hband) as src:
                         hls = src.read(1, masked=True)*0.0001
                         hls.mask = hls.mask | cmask
                         diff = hls - sentinel
