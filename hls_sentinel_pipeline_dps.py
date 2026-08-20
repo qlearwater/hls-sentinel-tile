@@ -483,8 +483,8 @@ def compare_sr(sentinel_sr_paths, hls_paths, mgrs_tile, date):
         writer = csv.writer(outfile)
         writer.writerow(header)
         for i in range(12):
-            sband = next((path for path in sentinel_sr_paths if bands[i] in path.name), None)
-            hband = next((path for path in hls_paths if bands[i] in path.name), None)
+            sband = next((path for path in sentinel_sr_paths if bands[i] in os.path.basename(path)), None)
+            hband = next((path for path in hls_paths if bands[i] in os.path.basename(path)), None)
             with rio.open(sband) as lsrc:
                 sentinel = lsrc.read(1, masked=True)
             with rio.open(hband) as src:
@@ -526,7 +526,7 @@ def compare_clear_sr(sentinel_sr_paths, hls_paths, mgrs_tile, date):
     with open(out_stats, 'w', newline='') as outfile:
         writer = csv.writer(outfile)
         writer.writerow(header)
-        mband = next((path for path in hls_paths if "Fmask" in path.name), None)
+        mband = next((path for path in hls_paths if "Fmask" in os.path.basename(path)), None)
         with rio.open(mband) as msrc:
             logger.info(f"Creating clear mask:{mband}")
             fmask = msrc.read(1, masked=True)
@@ -540,8 +540,8 @@ def compare_clear_sr(sentinel_sr_paths, hls_paths, mgrs_tile, date):
             is_water = (fmask & (1 << 5)) > 0        # Bit 5: Water
             cmask = is_cloud | is_shadow | is_adjacent | is_water | is_snow
             for i in range(12):
-                sband = next((path for path in sentinel_sr_paths if bands[i] in path.name), None)
-                hband = next((path for path in hls_paths if bands[i] in path.name), None)
+                sband = next((path for path in sentinel_sr_paths if bands[i] in os.path.basename(path)), None)
+                hband = next((path for path in hls_paths if bands[i] in os.path.basename(path)), None)
                 with rio.open(sband) as lsrc:
                     sentinel = lsrc.read(1, masked=True)
                     sentinel.mask = sentinel.mask | cmask
